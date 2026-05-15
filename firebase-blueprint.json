@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "Grove": {
+      "title": "Sacred Grove",
+      "description": "Represents a Devara Kaadu (Sacred Grove) with its cultural and ecological data.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["Kaavu", "Bana", "Nagabana", "Devarabana", "Kans"] },
+        "district": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "biodiversityScore": { "type": "number" },
+        "waterSources": { "type": "string" },
+        "traditionalSignificance": { "type": "string" },
+        "scientificImportance": { "type": "string" },
+        "deity": { "type": "string" },
+        "rituals": { "type": "string" },
+        "flora": { "type": "array", "items": { "type": "string" } },
+        "fauna": { "type": "array", "items": { "type": "string" } },
+        "carbonAbsorption": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "district", "location"]
+    },
+    "Report": {
+      "title": "Conservation Report",
+      "description": "A report submitted by a user regarding threats to a sacred grove.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "groveId": { "type": "string" },
+        "type": { "type": "string", "enum": ["Tree Cutting", "Waste Dumping", "Encroachment", "Water Pollution", "Forest Fire"] },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "status": { "type": "string", "enum": ["pending", "verified", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "description", "location"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Information about the user, their achievements, and points.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "points": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "level": { "type": "number" },
+        "reportsSubmitted": { "type": "number" },
+        "grovesVisited": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["uid", "email"]
+    },
+    "Species": {
+      "title": "Biological Species",
+      "description": "A tree, herb, or medicinal plant found in the groves.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "commonName": { "type": "string" },
+        "scientificName": { "type": "string" },
+        "localName": { "type": "string" },
+        "category": { "type": "string", "enum": ["Tree", "Herb", "Shrub", "Climber", "Medicinal"] },
+        "description": { "type": "string" },
+        "medicinalUses": { "type": "string" },
+        "ritualUses": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "conservationStatus": { "type": "string" }
+      },
+      "required": ["commonName", "scientificName", "category"]
+    },
+    "Story": {
+      "title": "Myth & Ancient Story",
+      "description": "A traditional story, myth, or legend associated with sacred groves.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "region": { "type": "string" },
+        "deity": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "imageUrl": { "type": "string" },
+        "voiceOverUrl": { "type": "string" }
+      },
+      "required": ["title", "content"]
+    }
+  },
+  "firestore": {
+    "/groves/{groveId}": {
+      "schema": "Grove",
+      "description": "Collection of all sacred groves."
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "User-submitted conservation reports."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles and gamification data."
+    },
+    "/species/{speciesId}": {
+      "schema": "Species",
+      "description": "Catalog of biodiversity found in groves."
+    },
+    "/stories/{storyId}": {
+      "schema": "Story",
+      "description": "Archives of myths, legends, and oral histories."
+    }
+  }
+}

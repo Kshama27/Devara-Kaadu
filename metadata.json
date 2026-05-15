@@ -1,0 +1,9 @@
+{
+  "name": "Devara-Kaadu",
+  "description": "An offline-first Sacred Grove Sentinel app for rural Karnataka, featuring real-time datasets of biodiversity, ancient myths, and local wisdom for community-led conservation.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}

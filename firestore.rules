@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- ENTITY VALIDATIONS ---
+
+    function isValidGrove(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.type in ["Kaavu", "Bana", "Nagabana", "Devarabana", "Kans"] &&
+             data.district is string && data.district.size() <= 100 &&
+             data.location.lat is number && data.location.lng is number;
+    }
+
+    function isValidReport(data) {
+      return data.userId == request.auth.uid &&
+             data.type in ["Tree Cutting", "Waste Dumping", "Encroachment", "Water Pollution", "Forest Fire"] &&
+             data.description is string && data.description.size() <= 2000 &&
+             data.location.lat is number && data.location.lng is number &&
+             data.status == "pending" &&
+             data.createdAt == request.time;
+    }
+
+    function isValidUser(data) {
+      return data.uid == request.auth.uid &&
+             data.email == request.auth.token.email &&
+             data.points is number &&
+             data.level is number &&
+             data.badges is list && data.badges.size() <= 50;
+    }
+
+    // --- COLLECTIONS ---
+
+    match /groves/{groveId} {
+      allow read: if true; // Public directory
+      allow create, update, delete: if false; // Only admin via console/backend for now
+    }
+
+    match /reports/{reportId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && isVerified() && isValidId(reportId) && isValidReport(incoming());
+      allow update: if isSignedIn() && isOwner(existing().userId) && 
+                      incoming().diff(existing()).affectedKeys().hasOnly(['description', 'imageUrl']) &&
+                      isValidReport(incoming());
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn(); // Basic profile search
+      allow create: if isOwner(userId) && isVerified() && isValidUser(incoming());
+      allow update: if isOwner(userId) && 
+                      incoming().diff(existing()).affectedKeys().hasOnly(['points', 'badges', 'level', 'displayName', 'photoURL', 'grovesVisited']) &&
+                      isValidUser(incoming());
+    }
+
+    match /species/{speciesId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /stories/{storyId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
